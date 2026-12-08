@@ -9,6 +9,7 @@ const GROUP = 10;
 
 const STATIC_BASE = window.__STATIC_BASE__ || '';
 const FALLBACK_BASE = window.__FALLBACK_BASE__ || '';
+const DATA_VER = window.__DATA_VER__ || '';
 
 const S = {
   data: null,
@@ -84,8 +85,9 @@ async function loadData() {
   const cached = await idbGet(CACHE_KEY);
   if (cached && cached.banks && cached.banks.length) { applyData(cached); return; }
   let d = null;
-  if (STATIC_BASE) d = await fetchJsonAny([STATIC_BASE + '/data/questions.json', FALLBACK_BASE + '/data/questions.json']);
-  else d = await fetchJsonAny(['/data/questions.json']);
+  const q = DATA_VER ? '?v=' + DATA_VER : '';
+  if (STATIC_BASE) d = await fetchJsonAny([STATIC_BASE + '/data/questions.json' + q, FALLBACK_BASE + '/data/questions.json' + q]);
+  else d = await fetchJsonAny(['/data/questions.json' + q]);
   if (!d) { toast('题库加载失败，请刷新重试', 4000); return; }
   applyData(d);
   idbPut(CACHE_KEY, d);
