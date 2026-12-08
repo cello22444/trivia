@@ -91,7 +91,7 @@ async function loadData() {
   idbPut(CACHE_KEY, d);
 }
 
-const CACHE_KEY = 'trv_q_v2026120821';
+const CACHE_KEY = 'trv_q_d3e9837524';
 
 function idbOpen() {
   return new Promise((res, rej) => {
