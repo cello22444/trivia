@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="常识刷题">
+<meta name="theme-color" content="#f6f3ec">
+<title>常识刷题</title>
+<style>body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:28px;color:#20242a;background:#f7f4ed}#boot{font-size:15px;color:#4b535d}</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ 首页 ============ -->
+  <section id="view-home" class="view">
+    <header class="topbar">
+      <div>
+        <h1>常识刷题</h1>
+        <p class="sub">题库：常识 4600 问 · 文常千题</p>
+      </div>
+      <button class="icon-btn" id="goStats">统计</button>
+    </header>
+
+    <h2 class="sec-title">选择题库</h2>
+    <div id="bankCards" class="bank-cards"></div>
+
+    <section class="plan-card">
+      <div class="plan-head">
+        <div>
+          <h2>今日打卡</h2>
+          <p class="plan-sub"><span id="planGroups">0 / 3</span> 组 · <span id="planWords">0</span>/<span id="planWordsTotal">30</span> 题</p>
+        </div>
+        <div class="plan-streak"><b id="planStreak">0</b><span>天连续达标</span></div>
+      </div>
+      <div class="bar plan-bar"><i id="planBar" style="width:0%"></i></div>
+      <div class="plan-row">
+        <span class="setting-label">每天</span>
+        <div class="seg" id="segGroups">
+          <button data-v="1">1 组</button>
+          <button data-v="2">2 组</button>
+          <button data-v="3" class="on">3 组</button>
+          <button data-v="5">5 组</button>
+          <button data-v="8">8 组</button>
+        </div>
+      </div>
+      <p class="hint" id="planHint">1 组 = 10 题</p>
+    </section>
+
+    <div class="actions">
+      <button class="btn-primary" id="startBtn">开始练习</button>
+      <button class="btn-ghost" id="wrongBtn">错题复习 <span id="wrongCount" class="pill">0</span></button>
+    </div>
+  </section>
+
+  <!-- ============ 答题 ============ -->
+  <section id="view-quiz" class="view hidden">
+    <header class="quizbar">
+      <button class="icon-btn quit" id="quitQuiz">退出</button>
+      <div class="progress-wrap">
+        <div class="progress"><i id="qProgress"></i></div>
+        <span id="qCount">1 / 10</span>
+      </div>
+      <div class="acc"><span class="ok" id="qOk">0</span><span class="no" id="qNo">0</span></div>
+    </header>
+
+    <div class="qcard">
+      <div class="qmeta"><span class="tag" id="qBank">常识 4600 问</span><span class="qno" id="qNo2"></span></div>
+      <p class="stem" id="qStem"></p>
+      <div class="options" id="qOptions"></div>
+      <div class="reveal hidden" id="qReveal">
+        <div class="rv-ans"><span class="rv-label">正确答案</span><b id="rAns"></b></div>
+        <p class="rv-note hidden" id="rNote"></p>
+      </div>
+    </div>
+
+    <div class="quiz-foot">
+      <button class="linkbtn" id="dunnoBtn">不知道，直接看答案</button>
+      <button class="btn-primary" id="nextBtn" disabled>下一题</button>
+      <p class="hint" id="kbdHint">桌面端可按 1–4 作答，空格继续</p>
+    </div>
+  </section>
+
+  <!-- ============ 结算 ============ -->
+  <section id="view-result" class="view hidden">
+    <div class="result-head">
+      <div class="big-score" id="rScore">0%</div>
+      <p id="rSummary">正确 0 / 10</p>
+      <p class="plan-mini" id="rPlan"></p>
+    </div>
+    <div class="result-list" id="rList"></div>
+    <div class="result-actions">
+      <button class="btn-primary" id="retryWrong">只练错题</button>
+      <button class="btn-ghost" id="again">再来一组</button>
+      <button class="btn-ghost" id="backHome">回首页</button>
+    </div>
+  </section>
+
+  <!-- ============ 统计 ============ -->
+  <section id="view-stats" class="view hidden">
+    <header class="topbar">
+      <div><h1>统计</h1><p class="sub">各题库进度与打卡</p></div>
+      <button class="icon-btn" id="closeStats">返回</button>
+    </header>
+    <div id="statsBody" class="stats-body"></div>
+    <div class="danger-zone">
+      <button class="btn-ghost small" id="resetProgress">清空练习记录</button>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<div id="boot">正在加载…</div>
+<script>
+(function(){
+  var CDN = "https://cdn.jsdelivr.net/gh/cello22444/trivia@main", GH = "https://cello22444.github.io/trivia", V = "12082023";
+  window.__STATIC_BASE__ = CDN;
+  window.__FALLBACK_BASE__ = GH;
+  function withRetry(make, tries, onFail){
+    var n = 0;
+    function go(){
+      n++;
+      var e = make();
+      e.onerror = function(){
+        if (n < tries) setTimeout(go, 700 * n); else onFail();
+      };
+    }
+    go();
+  }
+  withRetry(function(){
+    var l = document.createElement('link'); l.rel='stylesheet'; l.href = CDN + '/static/app.css?v=' + V;
+    document.head.appendChild(l); return l;
+  }, 3, function(){
+    var l = document.createElement('link'); l.rel='stylesheet'; l.href = GH + '/static/app.css';
+    document.head.appendChild(l);
+  });
+  withRetry(function(){
+    var s = document.createElement('script'); s.src = CDN + '/static/app.js?v=' + V;
+    document.body.appendChild(s); return s;
+  }, 3, function(){
+    var s = document.createElement('script'); s.src = GH + '/static/app.js';
+    document.body.appendChild(s);
+  });
+  setTimeout(function(){ var b = document.getElementById('boot'); if (b) b.remove(); }, 6000);
+})();
+</script>
+
+</body>
+</html>
