@@ -80,11 +80,48 @@ async function fetchJsonAny(bases, tries) {
 }
 
 async function loadData() {
+  if (window.__QUESTIONS__) { applyData(window.__QUESTIONS__); return; }
+  const cached = await idbGet(CACHE_KEY);
+  if (cached && cached.banks && cached.banks.length) { applyData(cached); return; }
   let d = null;
-  if (window.__QUESTIONS__) d = window.__QUESTIONS__;
-  else if (STATIC_BASE) d = await fetchJsonAny([STATIC_BASE + '/data/questions.json', FALLBACK_BASE + '/data/questions.json']);
+  if (STATIC_BASE) d = await fetchJsonAny([STATIC_BASE + '/data/questions.json', FALLBACK_BASE + '/data/questions.json']);
   else d = await fetchJsonAny(['/data/questions.json']);
   if (!d) { toast('题库加载失败，请刷新重试', 4000); return; }
+  applyData(d);
+  idbPut(CACHE_KEY, d);
+}
+
+const CACHE_KEY = 'trv_q_v2026120821';
+
+function idbOpen() {
+  return new Promise((res, rej) => {
+    if (!window.indexedDB) return rej(new Error('no idb'));
+    const req = indexedDB.open('trvdb', 1);
+    req.onupgradeneeded = () => { req.result.createObjectStore('kv'); };
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+function withTimeout(p, ms, fb) {
+  return Promise.race([p.catch(() => fb), new Promise(r => setTimeout(() => r(fb), ms))]);
+}
+function idbGet(k) {
+  return withTimeout(idbOpen().then(db => new Promise(res => {
+    const tx = db.transaction('kv', 'readonly').objectStore('kv').get(k);
+    tx.onsuccess = () => res(tx.result || null);
+    tx.onerror = () => res(null);
+  })), 900, null);
+}
+function idbPut(k, v) {
+  return withTimeout(idbOpen().then(db => new Promise(res => {
+    const os = db.transaction('kv', 'readwrite').objectStore('kv');
+    os.put(v, k);
+    os.transaction.oncomplete = () => res(true);
+    os.transaction.onerror = () => res(false);
+  })), 15000, false);
+}
+
+function applyData(d) {
   S.data = d;
   S.banks = d.banks || [];
   S.byKey = {};
